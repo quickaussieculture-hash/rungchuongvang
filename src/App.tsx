@@ -239,6 +239,9 @@ export default function App() {
         const result = await mammoth.convertToHtml({ arrayBuffer });
         const html = result.value;
         
+        // Yield to the event loop to allow the loading state to paint
+        await new Promise(resolve => setTimeout(resolve, 10));
+        
         // Parse HTML to extract questions
         const parser = new DOMParser();
         const doc = parser.parseFromString(html, 'text/html');
@@ -332,6 +335,9 @@ export default function App() {
 
   const handleGenerateAI = async () => {
     setLoading(true);
+    // Yield to the event loop to allow the loading state to paint
+    await new Promise(resolve => setTimeout(resolve, 10));
+    
     try {
       const generated = await generateQuestions(config);
       if (generated.length > 0) {
@@ -362,6 +368,10 @@ export default function App() {
       }
       finalQuestions = questions;
     } else if (useManualQuestions) {
+      setLoading(true);
+      // Yield to the event loop to allow the loading state to paint
+      await new Promise(resolve => setTimeout(resolve, 10));
+      
       try {
         const parsed = JSON.parse(manualQuestionsText);
         if (Array.isArray(parsed)) {
@@ -375,13 +385,18 @@ export default function App() {
         }
       } catch (e) {
         alert('Định dạng câu hỏi thủ công không hợp lệ. Vui lòng sử dụng định dạng JSON mảng.');
+        setLoading(false);
         return;
       }
+      setLoading(false);
     } else {
       if (questions.length > 0) {
         finalQuestions = questions;
       } else {
         setLoading(true);
+        // Yield to the event loop to allow the loading state to paint
+        await new Promise(resolve => setTimeout(resolve, 10));
+        
         try {
           const generated = await generateQuestions(config);
           finalQuestions = generated;
